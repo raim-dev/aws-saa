@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+
+# # --- Parameter validation ---
+if [ $# -ne 2 ]; then
+    echo "Usage $0 <Bucket-name> <aws-region>"  
+    exit 1
+fi
+
+BUCKET_NAME="$1"
+AWS_REGION="$2"
+
+# Check bucket name is non-empty
+if [ -z "$BUCKET_NAME" ]; then
+    echo "Error: Bucket Name cannot be empty"
+    exit 1
+fi
+
+#check region is not empty
+if [ -z "$AWS_REGION" ]; then
+    echo "Error: Region cannot be empty"
+    exit 1
+fi
+
+echo "Create s3 bucket: $BUCKET_NAME in region: $AWS_REGION"
+
+
+# Create bucket
+aws s3api create-bucket \
+     --bucket $BUCKET_NAME \
+     --region $AWS_REGION \
+     --create-bucket-configuration LocationConstraint="$AWS_REGION"
+
+# if [ $? -en 0 ]; then
+#     echo "Error: Fail to create bucket."
+#     exit 1
+# fi
+
+# --- Verification step ---
+# echo "Verifying bucket creation..."
+# aws s3api head-bucket --bucket "$BUCKET_NAME" 2>/dev/null
+
+# if [ $? -eq 0 ]; then
+#     echo "Success: Bucket '$BUCKET_NAME' exits."
+
+# else
+#     echo "Error: Bucket verification failed"
+#     exit 1
+# fi

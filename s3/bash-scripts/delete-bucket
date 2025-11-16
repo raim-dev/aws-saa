@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+
+BUCKET_NAME="$1"
+
+if [ -z "$BUCKET_NAME" ]; then
+    echo "Error: Bucket name cannot be empty"
+fi
+
+aws s3api delete-bucket --bucket "$BUCKET_NAME"
+
+if [ $? -eq 0 ]; then
+    echo "Success: Bucket '$BUCKET_NAME' deleted."
+
+else
+    echo "Error: Bucket deletion failed"
+    exit 1
+fi

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+
+#Exit script if ANY command returns a non-zero exit code
+set -e
+
+BUCKET_NAME="$1"
+# AWS_REGION="$2"
+
+# Check bucket name is non-empty
+if [ -z "$BUCKET_NAME" ]; then
+    echo "Error: Bucket Name cannot be empty"
+    exit 1
+fi
+
+OUTPUT_DIR="/tmp/s3-bash-scripts"
+
+rm -r $OUTPUT_DIR
+
+mkdir -p $OUTPUT_DIR
+
+# Random number of files: between 5 and 10  
+NUM_FILES=$((RANDOM %6 + 5))
+
+for((i=1; i <= $NUM_FILES; i++)); do
+    FILENAME="$OUTPUT_DIR/file_$i.txt"
+
+    #Gerate random data an write to the file
+    dd if=/dev/urandom of="$FILENAME" bs=1024 count=$(($RANDOM % 1024 + 1 )) 2>/dev/null
+
+    echo "Uploading to s3://$BUCKET_NAME/file_$i.txt"
+    aws s3 cp "$FILENAME" "s3://$BUCKET_NAME/"
+    echo ""
+done
+tree $OUTPUT_DIR
